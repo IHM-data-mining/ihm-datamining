@@ -1,9 +1,8 @@
 """
 Data import: CSV, Excel (first sheet only) and ARFF files -> pandas DataFrame.
 
-`load_data` accepts either a path on disk or a file-like object such as the
-`UploadedFile` returned by `st.file_uploader` (anything with a `.name` and a
-`.read()` / `.getvalue()` method).
+`load_data` accepts either a path on disk or a file-like object (anything
+with a `.name` and a `.read()` / `.getvalue()` method, e.g. an uploaded file).
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ def _read_bytes(source) -> bytes:
     if isinstance(source, (str, os.PathLike)):
         with open(source, "rb") as f:
             return f.read()
-    if hasattr(source, "getvalue"):          # Streamlit UploadedFile / BytesIO
+    if hasattr(source, "getvalue"):          # uploaded file / BytesIO
         return source.getvalue()
     if hasattr(source, "seek"):
         source.seek(0)
@@ -88,7 +87,7 @@ def _clean_loaded(df: pd.DataFrame) -> pd.DataFrame:
     """Small cleanup common to every format: strip column names and text cells."""
     df = df.copy()
     df.columns = [str(c).strip() for c in df.columns]
-    for col in df.select_dtypes(include=["object"]).columns:
+    for col in df.select_dtypes(include=["object", "string"]).columns:   # 'string' = text columns of pandas 3
         df[col] = df[col].apply(lambda v: v.strip() if isinstance(v, str) else v)
         df[col] = df[col].replace(MISSING_TOKENS, np.nan)
     # drop columns / rows that are completely empty (often produced by Excel)
@@ -103,7 +102,7 @@ def load_data(source) -> pd.DataFrame:
     Parameters
     ----------
     source : str | PathLike | file-like
-        A path, or an uploaded file (e.g. from `st.file_uploader`).
+        A path, or a file-like object with a `.name` (e.g. an uploaded file).
 
     Returns
     -------

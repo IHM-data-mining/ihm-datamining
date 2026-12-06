@@ -31,11 +31,12 @@ def test_load_all_formats(files, fmt):
     assert d.shape == (204, 8)
     assert d.isna().sum().to_dict() == ref.isna().sum().to_dict()   # '?' in ARFF -> NaN
     assert pd.api.types.is_numeric_dtype(d["income"])
-    assert d["sex"].dtype == object and isinstance(d["sex"].dropna().iloc[0], str)
+    # text column: 'object' with pandas 2, 'str' with pandas 3
+    assert pd.api.types.is_string_dtype(d["sex"]) and isinstance(d["sex"].dropna().iloc[0], str)
 
 
 def test_load_uploaded_file_object(files):
-    class Upload(io.BytesIO):                    # mimics st.file_uploader result
+    class Upload(io.BytesIO):                    # mimics an uploaded file object
         name = "my_file.csv"
     with open(files["csv"], "rb") as f:
         d = load_data(Upload(f.read()))
@@ -156,7 +157,7 @@ def test_predict_new_row(df):
     sex_field = next(f for f in schema if f["name"] == "sex")
     assert sex_field["type"] == "categorical" and sex_field["options"] == ["female", "male"]
 
-    # values as they come from Streamlit widgets (strings, missing field, unseen category)
+    # values as a user would type them (strings, missing field, unseen category)
     row = {"age": "60", "income": 2800, "weight": 75, "smoker": 1,
            "sex": "male", "city": "Tlemcen"}
     x = data.transform_new(row)

@@ -409,8 +409,18 @@ class Preprocessor:
         X = X[self.input_columns_]
         for c in self.num_cols_:
             X[c] = pd.to_numeric(X[c], errors="coerce")
+        known = {f["name"]: f["options"] for f in self._schema_ if f["type"] == "categorical"}
         for c in self.cat_cols_:
-            X[c] = X[c].apply(_as_str).astype("object")
+            # 'Female ', 'FEMALE' -> 'female' when only the spelling differs from a Train category
+            lookup = {" ".join(o.split()).lower(): o for o in known.get(c, [])}
+
+            def _match(v, lookup=lookup):
+                if pd.isna(v):
+                    return v
+                s = str(v)
+                return lookup.get(" ".join(s.split()).lower(), s)
+
+            X[c] = X[c].apply(_match).astype("object")
         return X
 
     # -------------------------------------------------------------------- fit
@@ -461,6 +471,7 @@ class Preprocessor:
             keep = ~outlier_mask(X, self.outlier_bounds_)
             self.removed_rows_ = int((~keep).sum())
             X = X[keep]
+        self.train_kept_ = keep.to_numpy()   # rows of the training set that were kept
 
         # 3. encoding
         self.encoding_spec_ = fit_encoding(
@@ -593,7 +604,7 @@ class PreparedData:
     preprocessor: Preprocessor
     target: str
     label_encoder: LabelEncoder | None = None
-    X_train_raw: pd.DataFrame | None = None     # before preprocessing (for display)
+    X_train_raw: pd.DataFrame | None = None     # before preprocessing (for display), aligned with X_train
     X_test_raw: pd.DataFrame | None = None
     notes: list[str] = field(default_factory=list)
 
@@ -678,6 +689,8 @@ def prepare_train_test(
     notes.extend(preprocessor.warnings_)
     if preprocessor.removed_rows_:
         notes.append(f"{preprocessor.removed_rows_} outlier row(s) removed from Train (Test untouched).")
+        # keep the raw Train rows aligned with X_train (row i of one = row i of the other)
+        X_train_raw = X_train_raw[preprocessor.train_kept_].reset_index(drop=True)
 
     label_encoder = None
     if encode_target:

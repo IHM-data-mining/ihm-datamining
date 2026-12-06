@@ -1,8 +1,7 @@
 """
 Data exploration (TP1 - Part 1, steps 1, 2, 3, 4, 5, 7).
 
-Every function returns a DataFrame / dict / matplotlib Figure so the
-interface can display it directly (st.dataframe, st.metric, st.pyplot).
+Every function returns a DataFrame / dict / matplotlib Figure.
 Nothing here modifies the dataset.
 """
 
@@ -12,7 +11,7 @@ import io
 
 import matplotlib
 
-matplotlib.use("Agg")  # no GUI backend needed inside Streamlit
+matplotlib.use("Agg")  # no GUI window: figures are returned, not shown
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -57,7 +56,7 @@ def is_binary(series: pd.Series) -> bool:
 # Step 1 - Overview
 # --------------------------------------------------------------------------
 def dataset_overview(df: pd.DataFrame) -> dict:
-    """Main figures of the dataset (for st.metric)."""
+    """Main figures of the dataset."""
     return {
         "rows": int(df.shape[0]),
         "columns": int(df.shape[1]),
@@ -84,7 +83,7 @@ def columns_info(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def info_text(df: pd.DataFrame) -> str:
-    """Raw text of df.info() (useful in an st.code / st.text block)."""
+    """Raw text of df.info()."""
     buf = io.StringIO()
     df.info(buf=buf)
     return buf.getvalue()
@@ -199,7 +198,7 @@ def high_correlation_pairs(df: pd.DataFrame, threshold: float = 0.8, exclude=Non
 
 
 # --------------------------------------------------------------------------
-# Plots (return a Figure -> st.pyplot(fig))
+# Plots (each function returns a matplotlib Figure)
 # --------------------------------------------------------------------------
 def _grid(n: int, ncols: int = 3, size: float = 4.0):
     nrows = max(1, int(np.ceil(n / ncols)))
