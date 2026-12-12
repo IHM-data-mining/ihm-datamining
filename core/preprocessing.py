@@ -53,7 +53,11 @@ def convert_column_type(df: pd.DataFrame, col: str, to: str) -> pd.DataFrame:
     """
     df = df.copy()
     if to in ("numeric", "float", "int") and not pd.api.types.is_numeric_dtype(df[col]):
-        df[col] = df[col].astype("str").str.replace('"', '', regex=False).str.strip()
+        texte = df[col].astype("str").str.replace(" ", "", regex=False).str.replace(" ", "", regex=False)
+        texte = texte.str.replace(r"[^0-9,.\-]", "", regex=True)          # retire guillemets, unités (DA, %)
+        texte = texte.where(texte.str.contains(".", regex=False),            # "12,5" -> "12.5"
+        texte.str.replace(",", ".", regex=False))
+        df[col] = texte.str.replace(",", "", regex=False)                    # "1,200.50" -> "1200.50"
     if to in ("numeric", "float"):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     elif to == "int":
@@ -116,7 +120,14 @@ def replace_values(df: pd.DataFrame, col: str, mapping: dict) -> pd.DataFrame:
     df[col] = df[col].replace(mapping)
     return df
 
-
+def mark_impossible_as_missing(df: pd.DataFrame, col: str, vmin, vmax):
+    """Replace impossible values (outside [vmin, vmax]) by missing values.
+    The bounds come from common sense (e.g. an age between 0 and 120),
+    not from the data, so this can be done before the Train/Test split."""
+    df = df.copy()
+    hors = ((df[col] < vmin) | (df[col] > vmax)).fillna(False)
+    df.loc[hors, col] = None
+    return df, int(hors.sum())
 # ==========================================================================
 # B1. Missing values
 # ==========================================================================
@@ -143,6 +154,8 @@ def compute_fill_values(df: pd.DataFrame, cols, strategy: str = "median", fill_v
         if v is None or (isinstance(v, float) and np.isnan(v)):
             # column entirely empty in the learning set: neutral fallback
             v = 0 if pd.api.types.is_numeric_dtype(s) else "missing"
+        if pd.api.types.is_integer_dtype(s) and v is not None:
+            v = int(round(v))   # colonne entière : la médiane peut valoir x.5
         values[c] = v
     return values
 

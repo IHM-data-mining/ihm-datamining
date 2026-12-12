@@ -124,8 +124,18 @@ elif page == "3. Prétraitement":
     if st.button("Remplacer"):
         S.df = pp.replace_values(S.df, col_r, {v: nouvelle for v in anciennes})
         st.success(f"{anciennes} remplacé(s) par '{nouvelle}' dans {col_r}")
+    st.markdown("**Valeurs impossibles → valeurs manquantes**")
+    col_v = st.selectbox("Colonne numérique", S.df.select_dtypes(include="number").columns, key="col_v")
+    vmin = st.number_input("Valeur minimum possible", value=0.0, key="vmin")
+    vmax = st.number_input("Valeur maximum possible", value=120.0, key="vmax")
+    if st.button("Marquer comme manquantes"):
+        S.df, n = pp.mark_impossible_as_missing(S.df, col_v, vmin, vmax)
+        st.success(f"{n} valeur(s) de {col_v} remplacée(s) par une valeur manquante")
     st.write(f"Dataset actuel : {S.df.shape[0]} lignes, {S.df.shape[1]} colonnes")
     st.dataframe(S.df.head())
+    vides = pp.columns_with_too_many_missing(S.df, 0.5)
+    if vides:
+        st.warning(f"Colonnes avec plus de 50 % de valeurs manquantes (à supprimer ?) : {vides}")
 
     # ---------- B. Préparation sans fuite (Train / Test) ----------
     st.subheader("B. Séparation Train / Test et traitements")
@@ -138,6 +148,11 @@ elif page == "3. Prétraitement":
     test_size = st.slider("Taille du Test", 0.1, 0.4, 0.2, 0.05)
     stratify = st.checkbox("Stratifier selon la classe", value=False)
 
+    if pd.api.types.is_numeric_dtype(S.df[cible]) and S.df[cible].nunique() > 20:
+        st.error(f"'{cible}' est une variable continue ({S.df[cible].nunique()} valeurs différentes) : "
+                 "choisis une cible catégorielle (la classification prédit une classe).")
+        st.stop()
+     
     if st.button("Préparer les données"):
         prep = pp.Preprocessor(num_strategy=num_strategy, outliers=outliers,
                                outlier_cols=outlier_cols or None, scaling=scaling)
