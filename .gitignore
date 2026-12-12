@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .venv/
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.synctex.gz

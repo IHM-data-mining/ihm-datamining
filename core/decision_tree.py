@@ -62,3 +62,31 @@ def meilleure_profondeur(resultats):
     """Profondeur qui donne la meilleure exactitude sur le Test (la plus petite en cas d'égalité)."""
     meilleure = max(resultats, key=lambda r: r["accuracy"])
     return meilleure["profondeur"]
+
+
+
+def seuils_originaux(modele, colonnes, preprocessor):
+    """Tableau des seuils de l'arbre, avec leur valeur dans l'unité d'origine."""
+    import numpy as np
+    import pandas as pd
+    arbre = modele.tree_
+    scaler = getattr(preprocessor, "scaler_", None)
+    cols_norm = list(getattr(preprocessor, "scaled_cols_", None) or [])
+    lignes = []
+    for noeud in range(arbre.node_count):
+        if arbre.children_left[noeud] == -1:      # feuille : pas de question
+            continue
+        attribut = colonnes[arbre.feature[noeud]]
+        seuil = arbre.threshold[noeud]
+        origine = seuil
+        if scaler is not None and attribut in cols_norm:
+            vecteur = np.zeros((1, len(cols_norm)))
+            vecteur[0, cols_norm.index(attribut)] = seuil
+            origine = scaler.inverse_transform(vecteur)[0, cols_norm.index(attribut)]
+        decimales = 0 if abs(origine) >= 100 else 2      # grands nombres : pas de virgule
+        texte = f"{origine:,.{decimales}f}".replace(",", " ")
+        if "." in texte:
+            texte = texte.rstrip("0").rstrip(".")
+        lignes.append({"nœud": noeud, "question": f"{attribut} <= {seuil:.3f}",
+                       "seuil d'origine": f"{attribut} <= {texte}"})
+    return pd.DataFrame(lignes)
