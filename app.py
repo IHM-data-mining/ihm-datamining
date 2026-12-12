@@ -116,6 +116,14 @@ elif page == "3. Prétraitement":
         S.df = pp.clean_categorical_values(S.df)
         st.success("Catégories harmonisées")
 
+    st.markdown("**Remplacer des valeurs** (même catégorie écrite autrement)")
+    col_r = st.selectbox("Colonne", S.df.select_dtypes(exclude="number").columns, key="col_r")
+    valeurs = sorted(S.df[col_r].dropna().astype(str).unique())
+    anciennes = st.multiselect("Valeurs à remplacer", valeurs)
+    nouvelle = st.text_input("Remplacer par")
+    if st.button("Remplacer"):
+        S.df = pp.replace_values(S.df, col_r, {v: nouvelle for v in anciennes})
+        st.success(f"{anciennes} remplacé(s) par '{nouvelle}' dans {col_r}")
     st.write(f"Dataset actuel : {S.df.shape[0]} lignes, {S.df.shape[1]} colonnes")
     st.dataframe(S.df.head())
 
