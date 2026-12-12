@@ -6,11 +6,30 @@ import pandas as pd
 from core import knn, naive_bayes as nb, decision_tree as dt
 from core import evaluation as ev
 
-st.set_page_config(page_title="IHM Data Mining", layout="wide")
-st.title("IHM Data Mining : prétraitement et classification")
+from pathlib import Path
+
+st.set_page_config(page_title="IHM Data Mining", page_icon="📊", layout="wide")
+
+# ------ Style de l'interface (les graphiques gardent leur affichage d'origine) ------
+st.markdown(f"<style>{(Path(__file__).parent / 'assets' / 'style.css').read_text(encoding='utf-8')}</style>",
+            unsafe_allow_html=True)
+
+st.markdown("""
+<div class="hero">
+  <span class="badge">Projet Data Mining</span>
+  <h1>IHM Data Mining</h1>
+  <p>Prétraitement, classification et évaluation de modèles : KNN, Naïve Bayes, C4.5 et CART.</p>
+</div>
+""", unsafe_allow_html=True)
 
 S = st.session_state   # la « mémoire » de l'application entre deux clics
 
+st.sidebar.markdown("""
+<div class="sidebar-brand">
+  <div class="logo">DM</div>
+  <div><div class="name">Data Mining</div><div class="sub">Pipeline de classification</div></div>
+</div>
+""", unsafe_allow_html=True)
 page = st.sidebar.radio("Étapes", ["1. Import", "2. Visualisation", "3. Prétraitement",
                                    "4. Classification", "5. Évaluation", "6. Prédiction"])
 

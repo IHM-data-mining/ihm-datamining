@@ -1,0 +1,155 @@
+/* ===== Police ===== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* La police s'applique au texte seulement : on ne vise plus tous les éléments,
+   sinon les icônes (écrites "upload", "keyboard_double_arrow_left"...) perdent
+   leur police d'icônes et s'affichent en texte. */
+html, body, .stApp, .stMarkdown, input, textarea {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Sécurité : les icônes gardent toujours leur police d'icônes */
+[data-testid="stIconMaterial"],
+.material-symbols-rounded,
+.material-icons {
+    font-family: "Material Symbols Rounded", "Material Icons" !important;
+}
+
+/* ===== Mise en page générale ===== */
+[data-testid="stHeader"] { background: transparent; }
+.stAppDeployButton, footer { display: none !important; }
+
+.block-container, [data-testid="stMainBlockContainer"] {
+    max-width: 1200px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* ===== Bandeau d'en-tête ===== */
+.hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #0EA5E9 100%);
+    border-radius: 18px;
+    padding: 1.8rem 2.2rem;
+    margin-bottom: 1.8rem;
+    color: #fff;
+    box-shadow: 0 12px 30px -12px rgba(79, 70, 229, .55);
+}
+.hero h1 {
+    color: #fff !important;
+    font-size: 1.9rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -.02em;
+    margin: 0 0 .35rem 0 !important;
+    padding: 0 !important;
+}
+.hero p { margin: 0; opacity: .9; font-size: 1rem; }
+.hero .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    padding: .2rem .75rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-bottom: .8rem;
+}
+
+/* ===== Titres ===== */
+h2 {
+    font-weight: 700 !important;
+    letter-spacing: -.01em;
+    color: #F1F5F9;
+}
+h3 {
+    font-weight: 600 !important;
+    color: #E2E8F0;
+    border-left: 4px solid #6366F1;
+    padding-left: .7rem !important;
+    margin-top: 1.6rem !important;
+}
+
+/* ===== Barre latérale ===== */
+[data-testid="stSidebar"] {
+    border-right: 1px solid #1E293B;
+}
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .2rem 0 1.2rem 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #1E293B;
+}
+.sidebar-brand .logo {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366F1, #0EA5E9);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 1rem;
+}
+.sidebar-brand .name { font-weight: 700; color: #F8FAFC; font-size: 1.02rem; line-height: 1.1; }
+.sidebar-brand .sub { color: #94A3B8; font-size: .78rem; }
+
+/* Navigation : les boutons radio deviennent des onglets */
+[data-testid="stSidebar"] [role="radiogroup"] { gap: .25rem; }
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    width: 100%;
+    padding: .6rem .8rem;
+    border-radius: 10px;
+    transition: background .15s ease, color .15s ease;
+    cursor: pointer;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display: none; }
+[data-testid="stSidebar"] [role="radiogroup"] label p { font-weight: 500; color: #CBD5E1; }
+[data-testid="stSidebar"] [role="radiogroup"] label:hover { background: #1E293B; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background: linear-gradient(90deg, rgba(99, 102, 241, .35), rgba(99, 102, 241, .08));
+    box-shadow: inset 3px 0 0 #818CF8;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { color: #fff; font-weight: 600; }
+
+/* ===== Boutons ===== */
+.stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button {
+    background: #6366F1;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .55rem 1.2rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px -4px rgba(79, 70, 229, .5);
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    background: #4F46E5;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -6px rgba(79, 70, 229, .6);
+}
+.stButton > button:active { transform: translateY(0); }
+.stButton > button p { color: #fff; }
+
+/* ===== Cartes : tableaux, graphiques, import ===== */
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+    border: 1px solid #243049;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+[data-testid="stFileUploaderDropzone"] {
+    background: #151C2E;
+    border: 2px dashed #3F4A7A;
+    border-radius: 14px;
+}
+[data-testid="stFileUploaderDropzone"]:hover { border-color: #818CF8; background: #1A2340; }
+
+/* ===== Messages (succès, info, alerte) ===== */
+[data-testid="stAlert"] {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+}
+
+/* ===== Curseur et cases ===== */
+[data-testid="stSlider"] [role="slider"] { box-shadow: 0 0 0 4px rgba(99, 102, 241, .3); }
